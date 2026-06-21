@@ -9,3 +9,6 @@ home:
 user_index:
     path: /user
     controller: App\Controller\UserController::index
+dashboard:
+    path: /dashboard
+    controller: App\Controller\DashboardController::index

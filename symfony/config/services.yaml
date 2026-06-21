@@ -18,3 +18,9 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    App\Service\StravaApiClient:
+        arguments:
+            $clientId: '%env(STRAVA_CLIENT_ID)%'
+            $clientSecret: '%env(STRAVA_CLIENT_SECRET)%'
+            $refreshToken: '%env(STRAVA_REFRESH_TOKEN)%'

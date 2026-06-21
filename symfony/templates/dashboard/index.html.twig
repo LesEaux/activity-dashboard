@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Activity Dashboard{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="mb-4">
+            <h1 class="fw-bold">Activity Dashboard</h1>
+            <p class="text-muted mb-0">
+                Objectif {{ summary.goal.name }} — J-{{ summary.goal.days_remaining }}
+            </p>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="text-muted">Km 7 jours</div>
+                        <h2>{{ summary.rolling_7_days.running.distance_km }} km</h2>
+                        <small>{{ summary.goal.rolling_7_days_km_completion_percent }}% objectif min</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="text-muted">D+ 7 jours</div>
+                        <h2>{{ summary.rolling_7_days.running.elevation_m }} m</h2>
+                        <small>{{ summary.goal.rolling_7_days_elevation_completion_percent }}% objectif min</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="text-muted">Temps sport</div>
+                        <h2>{{ summary.rolling_7_days.total.time_h }} h</h2>
+                        <small>{{ summary.rolling_7_days.total.sessions }} séances</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="text-muted">Sortie longue</div>
+                        <h2>{{ summary.rolling_7_days.running.longest_run_km }} km</h2>
+                        <small>{{ summary.rolling_7_days.running.average_pace_min_km }} min/km moyen</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h5>Progression 4 semaines</h5>
+                        <p class="mb-1">Moyenne course : <strong>{{ summary.last_4_weeks.running_average_km_per_week }} km/semaine</strong></p>
+                        <p class="mb-1">Moyenne D+ : <strong>{{ summary.last_4_weeks.running_average_elevation_m_per_week }} m/semaine</strong></p>
+                        <p class="mb-0">Temps moyen : <strong>{{ summary.last_4_weeks.average_training_time_h_per_week }} h/semaine</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h5>Analyse automatique</h5>
+                        <ul class="mb-0">
+                            {% for insight in summary.insights %}
+                                <li>{{ insight }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5>Activités des 7 derniers jours</h5>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Activité</th>
+                            <th>Type</th>
+                            <th>Distance</th>
+                            <th>D+</th>
+                            <th>Durée</th>
+                            <th>FC moy.</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for activity in summary.rolling_7_days.activities %}
+                            <tr>
+                                <td>{{ activity.date }}</td>
+                                <td>{{ activity.name }}</td>
+                                <td>{{ activity.sport_type }}</td>
+                                <td>{{ activity.distance_km }} km</td>
+                                <td>{{ activity.elevation_m }} m</td>
+                                <td>{{ activity.duration_min }} min</td>
+                                <td>{{ activity.average_hr ?? '-' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-muted">Aucune activité.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

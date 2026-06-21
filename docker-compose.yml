@@ -4,13 +4,13 @@ services:
   ################################
   db:
     image: mysql:8.0
-    container_name: symfony_db
+    container_name: activity_dashboard_db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: symfony
-      MYSQL_USER: symfony
-      MYSQL_PASSWORD: symfonypass
+      MYSQL_DATABASE: activity_dashboard
+      MYSQL_USER: activity_dashboard
+      MYSQL_PASSWORD: activity_dashboard_pass
     volumes:
       - db_data:/var/lib/mysql
     ports:
@@ -23,12 +23,12 @@ services:
     build:
       context: ./symfony
       dockerfile: ../Dockerfile
-    container_name: symfony_php
+    container_name: activity_dashboard_php
     restart: unless-stopped
     volumes:
       - ./symfony:/var/www/html:delegated
     environment:
-      DATABASE_URL: "mysql://symfony:symfonypass@db:3306/symfony?serverVersion=8.0"
+      DATABASE_URL: "mysql://activity_dashboard:activity_dashboard_pass@db:3306/activity_dashboard?serverVersion=8.0"
     ports:
       - "9000:9000"  # Expose pour Nginx
     depends_on:
@@ -39,7 +39,7 @@ services:
   ################################
   nginx:
     image: nginx:1.25-alpine
-    container_name: symfony_nginx
+    container_name: activity_dashboard_nginx
     restart: unless-stopped
     volumes:
       - ./symfony:/var/www/html:ro
@@ -55,13 +55,13 @@ services:
   #####################################
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
-    container_name: symfony_phpmyadmin
+    container_name: activity_dashboard_phpmyadmin
     restart: unless-stopped
     environment:
       PMA_HOST: db
       PMA_PORT: 3306
-      PMA_USER: symfony
-      PMA_PASSWORD: symfonypass
+      PMA_USER: activity_dashboard
+      PMA_PASSWORD: activity_dashboard_pass
     ports:
       - "8080:80"
     depends_on:
