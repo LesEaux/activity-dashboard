@@ -1,16 +1,65 @@
-/* public/css/custom.css */
-
-.table.table-bordered thead.argentinian-blue th {
-  background-color: #63ADF2 !important;
-  color: #000            !important;
+body {
+    background: var(--app-bg);
+    color: var(--bs-body-color);
+    min-height: 100vh;
 }
 
-.table.table-bordered thead.uranian-blue th {
-  background-color: #A7CCED !important;
-  color: #000            !important;
+[data-bs-theme="light"] {
+    --app-bg: #f8fafc;
+    --app-card-bg: #ffffff;
+    --app-header-bg: #ffffff;
+    --app-sidebar-bg: #111827;
 }
 
+[data-bs-theme="dark"] {
+    --app-bg: #0f172a;
+    --app-card-bg: #111827;
+    --app-header-bg: #111827;
+    --app-sidebar-bg: #020617;
+}
 
-.table.table-striped > tbody > tr:nth-of-type(odd) {
-  background-color: #E9F7FF !important;
+.app-header {
+    background: var(--app-header-bg);
+}
+
+.sidebar {
+    background: var(--app-sidebar-bg) !important;
+}
+
+.card {
+    background: var(--app-card-bg);
+    border-radius: 16px;
+}
+
+.dashboard-title {
+    letter-spacing: -0.04em;
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.theme-toggle-btn {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: none;
+    background: #ff5a1f;
+    color: white;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    z-index: 1050;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    background: #fc4c02;
 }
