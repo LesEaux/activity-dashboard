@@ -93,3 +93,19 @@ body {
     font-weight: 800;
     letter-spacing: -0.04em;
 }
+
+.dashboard-refresh-btn {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-refresh-btn:hover .refresh-icon {
+    transform: rotate(90deg);
+}
+
+.refresh-icon {
+    transition: transform 0.2s ease;
+}

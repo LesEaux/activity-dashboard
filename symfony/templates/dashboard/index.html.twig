@@ -18,10 +18,24 @@
     {% set strengthStatus = strengthSessions < 2 ? 'warning' : 'success' %}
     <div class="container py-4">
         <div class="mb-4">
-            <h1 class="fw-bold dashboard-title">Activity Dashboard</h1>
-            <p class="text-muted mb-2">
-                Objectif {{ summary.goal.name }} — J-{{ summary.goal.days_remaining }}
-            </p>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h1 class="fw-bold dashboard-title mb-1">Activity Dashboard</h1>
+                    <p class="text-muted mb-0">
+                        Objectif {{ summary.goal.name }} — J-{{ summary.goal.days_remaining }}
+                    </p>
+                </div>
+
+                <form method="post" action="{{ path('app_dashboard_refresh') }}" id="refresh-form">
+                    <button type="submit"
+                            class="btn btn-outline-secondary rounded-circle dashboard-refresh-btn"
+                            title="Actualiser les données"
+                            aria-label="Actualiser les données">
+                        <i class="bi bi-arrow-clockwise refresh-icon"></i>
+                        <span class="spinner-border spinner-border-sm d-none refresh-spinner" aria-hidden="true"></span>
+                    </button>
+                </form>
+            </div>
 
             <div class="card shadow-sm border-0 dashboard-card mb-4">
                 <div class="card-body">
@@ -194,4 +208,24 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const refreshForm = document.querySelector('#refresh-form');
+
+            if (!refreshForm) {
+                return;
+            }
+
+            refreshForm.addEventListener('submit', () => {
+                const button = refreshForm.querySelector('button');
+                const icon = refreshForm.querySelector('.refresh-icon');
+                const spinner = refreshForm.querySelector('.refresh-spinner');
+
+                button.disabled = true;
+                icon.classList.add('d-none');
+                spinner.classList.remove('d-none');
+            });
+        });
+    </script>
 {% endblock %}
