@@ -44,6 +44,7 @@ class TrainingSummaryBuilder
                 'total_strength_sessions' => $last4Weeks['strength']['sessions'],
                 'longest_run_km' => $last4Weeks['running']['longest_run_km'],
             ],
+            'weekly_history' => $this->buildWeeklyHistory(8),
             'changes_vs_previous_7_days' => $this->buildChanges($rolling7, $previous7),
             'goal' => $this->buildGoal($rolling7, $last4Weeks),
             'insights' => $this->buildInsights($rolling7, $previous7),
@@ -210,5 +211,60 @@ class TrainingSummaryBuilder
                 $value = round($value, 2);
             }
         });
+    }
+
+    private function buildWeeklyHistory(int $weeks = 8): array
+    {
+        $history = [];
+        $now = new \DateTimeImmutable('now', $this->timezone);
+
+        for ($i = $weeks - 1; $i >= 0; $i--) {
+            $weekStart = $now
+                ->modify('-'.$i.' weeks')
+                ->modify('monday this week 00:00:00');
+
+            $weekEnd = $weekStart->modify('sunday this week 23:59:59');
+
+            $summary = $this->buildSummary($weekStart, $weekEnd, false);
+
+            $history[] = [
+                'week' => $weekStart->format('W'),
+                'label' => 'S'.$weekStart->format('W'),
+                'date_range' => sprintf(
+                    '%s %s → %s %s',
+                    $weekStart->format('d'),
+                    $this->getFrenchMonth($weekStart),
+                    $weekEnd->format('d'),
+                    $this->getFrenchMonth($weekEnd)
+                ),
+                'from' => $weekStart->format('Y-m-d'),
+                'to' => $weekEnd->format('Y-m-d'),
+                'running_km' => $summary['running']['distance_km'],
+                'elevation_m' => $summary['running']['elevation_m'],
+                'training_time_h' => $summary['total']['time_h'],
+                'strength_sessions' => $summary['strength']['sessions'],
+                'longest_run_km' => $summary['running']['longest_run_km'],
+            ];
+        }
+
+        return $history;
+    }
+
+    private function getFrenchMonth(\DateTimeImmutable $date): string
+    {
+        return [
+            '01' => 'janv.',
+            '02' => 'févr.',
+            '03' => 'mars',
+            '04' => 'avr.',
+            '05' => 'mai',
+            '06' => 'juin',
+            '07' => 'juil.',
+            '08' => 'août',
+            '09' => 'sept.',
+            '10' => 'oct.',
+            '11' => 'nov.',
+            '12' => 'déc.',
+        ][$date->format('m')];
     }
 }

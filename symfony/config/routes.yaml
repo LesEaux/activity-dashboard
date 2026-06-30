@@ -12,3 +12,6 @@ user_index:
 dashboard:
     path: /dashboard
     controller: App\Controller\DashboardController::index
+analytics:
+    path: /analytics
+    controller: App\Controller\AnalyticsController::index

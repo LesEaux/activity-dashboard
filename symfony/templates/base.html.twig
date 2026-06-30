@@ -70,6 +70,16 @@
                         <span>Dashboard</span>
                     </a>
                 {% endif %}
+
+                {# --- Analytics --- #}
+                {% if app.user %}
+                    <a href="{{ path('analytics') }}"
+                       class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"
+                       aria-current="page">
+                        <i class="bi bi-pie-chart me-2"></i>
+                        <span>Analyics</span>
+                    </a>
+                {% endif %}
             </nav>
 
         </aside>

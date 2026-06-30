@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="mb-4">
+            <h1 class="fw-bold dashboard-title mb-1">Analytics</h1>
+            <p class="text-muted mb-0">Analyse de ta progression sur les 8 dernières semaines.</p>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h5>Évolution des kilomètres</h5>
+                        <canvas id="weeklyKmChart" height="140"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h5>Évolution du D+</h5>
+                        <canvas id="weeklyElevationChart" height="140"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5>Historique hebdomadaire</h5>
+
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Semaine</th>
+                            <th>Km</th>
+                            <th>D+</th>
+                            <th>Temps</th>
+                            <th>Muscu</th>
+                            <th>Sortie longue</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for week in summary.weekly_history %}
+                            <tr>
+                                <td>
+                                    <strong>{{ week.label }}</strong><br>
+                                    <small class="text-muted">{{ week.date_range }}</small>
+                                </td>
+                                <td>{{ week.running_km }} km</td>
+                                <td>{{ week.elevation_m }} m</td>
+                                <td>{{ week.training_time_h }} h</td>
+                                <td>{{ week.strength_sessions }}</td>
+                                <td>{{ week.longest_run_km }} km</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const weeklyHistory = {{ summary.weekly_history|json_encode|raw }};
+
+        const labels = weeklyHistory.map(item => item.label);
+        const runningKm = weeklyHistory.map(item => item.running_km);
+        const elevation = weeklyHistory.map(item => item.elevation_m);
+
+        new Chart(document.getElementById('weeklyKmChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Km course',
+                    data: runningKm,
+                    tension: 0.35,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('weeklyElevationChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'D+',
+                    data: elevation
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}
