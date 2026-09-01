@@ -26,15 +26,32 @@
                     </p>
                 </div>
 
-                <form method="post" action="{{ path('app_dashboard_refresh') }}" id="refresh-form">
-                    <button type="submit"
-                            class="btn btn-outline-secondary rounded-circle dashboard-refresh-btn"
-                            title="Actualiser les données"
-                            aria-label="Actualiser les données">
-                        <i class="bi bi-arrow-clockwise refresh-icon"></i>
-                        <span class="spinner-border spinner-border-sm d-none refresh-spinner" aria-hidden="true"></span>
-                    </button>
-                </form>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_dashboard_weekly_summary_download') }}"
+                       class="btn btn-outline-secondary rounded-circle dashboard-refresh-btn"
+                       title="Télécharger le récapitulatif JSON"
+                       aria-label="Télécharger le récapitulatif JSON">
+                        <i class="bi bi-filetype-json"></i>
+                    </a>
+                    <form method="post" action="{{ path('app_dashboard_refresh') }}" id="refresh-form">
+                        <button type="submit"
+                                class="btn btn-outline-secondary rounded-circle dashboard-refresh-btn"
+                                title="Actualiser les données"
+                                aria-label="Actualiser les données">
+                            <i class="bi bi-arrow-clockwise refresh-icon"></i>
+                            <span class="spinner-border spinner-border-sm d-none refresh-spinner" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                    <form method="post" action="{{ path('app_hevy_refresh') }}" id="hevy-refresh-form">
+                        <button type="submit"
+                                class="btn btn-outline-secondary rounded-circle dashboard-refresh-btn"
+                                title="Actualiser Hevy"
+                                aria-label="Actualiser Hevy">
+                            <i class="bi bi-database-down refresh-icon"></i>
+                            <span class="spinner-border spinner-border-sm d-none refresh-spinner" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
             </div>
 
             <div class="card shadow-sm border-0 dashboard-card mb-4">
@@ -142,6 +159,43 @@
                 </div>
             </div>
         </div>
+
+        <div class="mb-4">{% include '_daily_coach.html.twig' with {coach: summary.daily_coach} only %}</div>
+
+        {% set trainingLoad = summary.training_load.load %}
+        {% set priorityRecommendation = summary.training_load.recommendations|first %}
+        {% set priorityConflict = summary.training_load.conflicts|first %}
+        <section class="card border-0 shadow-sm mb-4 coach-summary-card" aria-labelledby="coach-summary-title">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+                    <div class="coach-summary-intro">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="coach-summary-icon"><i class="bi bi-heart-pulse"></i></div>
+                            <div>
+                                <div class="section-kicker">Coach du jour</div>
+                                <h2 id="coach-summary-title" class="h4 fw-bold mb-0">État de ta charge</h2>
+                            </div>
+                        </div>
+                        <p class="mb-2 fw-semibold">{{ priorityRecommendation.text ?? 'Continue à alimenter tes données pour obtenir une recommandation.' }}</p>
+                        {% if priorityConflict %}
+                            <div class="small text-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ priorityConflict.title }}</div>
+                        {% else %}
+                            <div class="small text-success"><i class="bi bi-check-circle me-1"></i>Aucun conflit jambes / sortie longue récent.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="coach-summary-metrics">
+                        <div><span>Ratio</span><strong class="text-{{ trainingLoad.zone.color }}">{{ trainingLoad.ratio ?? '—' }}</strong><small>{{ trainingLoad.zone.label }}</small></div>
+                        <div><span>Course · 7 j</span><strong>{{ trainingLoad.running_7_days }}</strong><small>points de charge</small></div>
+                        <div><span>Musculation · 7 j</span><strong>{{ trainingLoad.strength_7_days }}</strong><small>points de charge</small></div>
+                    </div>
+
+                    <a href="{{ path('app_training_load') }}" class="btn btn-outline-secondary flex-shrink-0">
+                        Voir le détail <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
 
         <div class="row g-3 mb-4">
             <div class="col-md-6">

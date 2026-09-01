@@ -15,3 +15,6 @@ dashboard:
 analytics:
     path: /analytics
     controller: App\Controller\AnalyticsController::index
+hevy:
+    path: /hevy
+    controller: App\Controller\HevyDashboardController::index

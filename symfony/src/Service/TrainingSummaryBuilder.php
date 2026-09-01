@@ -10,6 +10,8 @@ class TrainingSummaryBuilder
 
     public function __construct(
         private readonly ActivityRepository $activityRepository,
+        private readonly CrossTrainingAnalysisBuilder $crossTrainingAnalysisBuilder,
+        private readonly DailyCoachBuilder $dailyCoachBuilder,
     ) {
         $this->timezone = new \DateTimeZone('Europe/Paris');
     }
@@ -27,6 +29,7 @@ class TrainingSummaryBuilder
         );
         $last4Weeks = $this->buildSummary($now->modify('-28 days'), $now, false);
 
+        $trainingLoad = $this->crossTrainingAnalysisBuilder->build();
         $summary = [
             'generated_at' => $now->format('Y-m-d H:i:s'),
             'main_period' => 'rolling_7_days',
@@ -48,6 +51,8 @@ class TrainingSummaryBuilder
             'changes_vs_previous_7_days' => $this->buildChanges($rolling7, $previous7),
             'goal' => $this->buildGoal($rolling7, $last4Weeks),
             'insights' => $this->buildInsights($rolling7, $previous7),
+            'training_load' => $trainingLoad,
+            'daily_coach' => $this->dailyCoachBuilder->build($trainingLoad),
         ];
 
         $this->roundFloats($summary);

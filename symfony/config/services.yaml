@@ -24,3 +24,7 @@ services:
             $clientId: '%env(STRAVA_CLIENT_ID)%'
             $clientSecret: '%env(STRAVA_CLIENT_SECRET)%'
             $refreshToken: '%env(STRAVA_REFRESH_TOKEN)%'
+
+    App\Service\HevyApiClient:
+        arguments:
+            $apiKey: '%env(HEVY_API_KEY)%'

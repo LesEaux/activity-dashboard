@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Adhérence au programme | Activity Dashboard{% endblock %}
+{% block body %}
+{% set totals = adherence.totals %}
+<div class="container py-4 adherence-dashboard">
+    <a href="{{ path('app_training_calendar') }}" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Calendrier</a>
+    <div class="d-flex justify-content-between align-items-end mt-3 mb-4"><div><div class="section-kicker">8 dernières semaines</div><h1 class="fw-bold dashboard-title mb-1">Adhérence au programme</h1><p class="text-muted mb-0">Comparaison du prévu et du réalisé dans Strava et Hevy.</p></div></div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><small class="text-muted">Adhérence globale</small><div class="training-load-value">{{ totals.adherence_percent is null ? '—' : totals.adherence_percent ~ '%' }}</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><small class="text-muted">Séances</small><div class="training-load-value">{{ totals.completed }}/{{ totals.planned_sessions }}</div><span class="small text-muted">{{ totals.partial }} partielles · {{ totals.missed }} manquées</span></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><small class="text-muted">Distance réalisée</small><div class="training-load-value">{{ totals.actual_distance }} km</div><span class="small text-muted">sur {{ totals.planned_distance }} km prévus</span></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><small class="text-muted">Charge réalisée</small><div class="training-load-value">{{ totals.actual_load }}</div><span class="small text-muted">sur {{ totals.planned_load }} prévue</span></div></div></div>
+    </div>
+    <div class="row g-3 mb-4"><div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 class="h5 fw-bold">Taux d’adhérence</h2><div class="hevy-chart-wrap"><canvas id="adherenceChart"></canvas></div></div></div></div><div class="col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 class="h5 fw-bold">Charge prévue / réelle</h2><div class="hevy-chart-wrap"><canvas id="loadComparisonChart"></canvas></div></div></div></div></div>
+    <div class="card border-0 shadow-sm"><div class="card-body p-0"><div class="p-4 border-bottom"><h2 class="h5 fw-bold mb-0">Historique hebdomadaire</h2></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th class="ps-4">Semaine</th><th>Adhérence</th><th>Séances</th><th>Distance</th><th>D+</th><th>Durée</th><th class="pe-4">Charge</th></tr></thead><tbody>{% for week in adherence.history|reverse %}<tr><td class="ps-4"><strong>{{ week.label }}</strong><br><small class="text-muted">{{ week.range }}</small></td><td><span class="badge {{ week.adherence_percent is null ? 'text-bg-secondary' : (week.adherence_percent >= 80 ? 'text-bg-success' : (week.adherence_percent >= 50 ? 'text-bg-warning' : 'text-bg-danger')) }}">{{ week.adherence_percent is null ? '—' : week.adherence_percent ~ '%' }}</span></td><td>{{ week.completed }}/{{ week.planned_sessions }} <small class="text-muted">({{ week.partial }} part.)</small></td><td>{{ week.actual_distance }}/{{ week.planned_distance }} km</td><td>{{ week.actual_elevation }}/{{ week.planned_elevation }} m</td><td>{{ week.actual_duration }}/{{ week.planned_duration }} min</td><td class="pe-4">{{ week.actual_load }}/{{ week.planned_load }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const history = {{ adherence.history|json_encode|raw }}; const labels = history.map(item => item.label);
+new Chart(document.getElementById('adherenceChart'), {type:'line',data:{labels,datasets:[{data:history.map(item => item.adherence_percent),borderColor:'#ff5a1f',backgroundColor:'rgba(255,90,31,.12)',fill:true,tension:.35}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:value=>`${value}%`}}}}});
+new Chart(document.getElementById('loadComparisonChart'), {type:'bar',data:{labels,datasets:[{label:'Prévue',data:history.map(item=>item.planned_load),backgroundColor:'#cbd5e1'},{label:'Réelle',data:history.map(item=>item.actual_load),backgroundColor:'#ff5a1f'}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+</script>
+{% endblock %}

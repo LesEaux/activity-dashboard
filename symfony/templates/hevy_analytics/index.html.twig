@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analyses Hevy | Activity Dashboard{% endblock %}
+
+{% block body %}
+    <div class="container py-4 hevy-dashboard">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <a href="{{ path('app_hevy_dashboard') }}" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Dashboard Hevy</a>
+                <div class="section-kicker mt-3">Performance musculaire</div>
+                <h1 class="fw-bold dashboard-title mb-1">Analyses Hevy</h1>
+                <p class="text-muted mb-0">Progression, records et recommandations par exercice.</p>
+            </div>
+            <a href="{{ path('app_hevy_dashboard') }}" class="btn btn-outline-secondary"><i class="bi bi-grid me-2"></i>Vue d’ensemble</a>
+        </div>
+
+        <section class="card border-0 shadow-sm hevy-panel mb-4">
+            <div class="card-body p-4">
+                <div class="row g-4 align-items-end">
+                    <div class="col-lg-7">
+                        <label for="exercise-select" class="form-label fw-bold">Choisir un exercice</label>
+                        <form method="get" action="{{ path('app_hevy_analytics') }}">
+                            <select id="exercise-select" name="exercise" class="form-select" data-placeholder="Rechercher un exercice">
+                                {% for group in progression.groups %}
+                                    <optgroup label="{{ group.label }}">
+                                        {% for exercise in group.exercises %}
+                                            <option value="{{ exercise.id }}" {{ exercise.id == progression.selected_id ? 'selected' }}>{{ exercise.title }} · {{ exercise.frequency }} séance{{ exercise.frequency > 1 ? 's' : '' }}</option>
+                                        {% endfor %}
+                                    </optgroup>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </div>
+                    {% if progression.details %}
+                        {% set details = progression.details %}
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge text-bg-light border">{{ details.primary_muscle }}</span>
+                                {% for muscle in details.secondary_muscles %}<span class="badge text-bg-light border">{{ muscle }}</span>{% endfor %}
+                                {% if details.equipment %}<span class="badge text-bg-light border">{{ details.equipment|replace({'_': ' '})|capitalize }}</span>{% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="hevy-insights-title" class="mb-4">
+            <div class="card border-0 shadow-sm hevy-panel">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="hevy-insights-icon"><i class="bi bi-stars"></i></div>
+                        <div><div class="section-kicker">Coach automatique</div><h2 id="hevy-insights-title" class="h4 fw-bold mb-0">Analyse et recommandations</h2></div>
+                    </div>
+                    {% if progression.insights is not empty %}
+                        <div class="row g-3">
+                            {% for insight in progression.insights %}
+                                <div class="col-md-6"><article class="hevy-insight hevy-insight-{{ insight.type }} h-100"><i class="bi {{ insight.icon }}"></i><div><h3 class="h6 fw-bold mb-1">{{ insight.title }}</h3><p class="small text-muted mb-0">{{ insight.message }}</p></div></article></div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">Il faut au moins trois apparitions par exercice pour produire des recommandations fiables.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        {% if progression.details %}
+            {% set details = progression.details %}
+            {% set records = details.records %}
+            {% set analysis = details.analysis %}
+            <section aria-labelledby="exercise-analysis-title">
+                <div class="d-flex justify-content-between align-items-end gap-2 mb-3">
+                    <div><div class="section-kicker">8 dernières apparitions</div><h2 id="exercise-analysis-title" class="h4 fw-bold mb-0">{{ details.title }}</h2></div>
+                    <span class="text-muted small">{{ details.frequency }} apparitions au total</span>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><span class="small text-muted">Record de charge</span><div class="hevy-record-value">{{ records.max_weight|number_format(1, ',', ' ') }} kg</div></div></div></div>
+                    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><span class="small text-muted">Meilleur volume</span><div class="hevy-record-value">{{ records.best_volume|number_format(0, ',', ' ') }} kg</div></div></div></div>
+                    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><span class="small text-muted">Record répétitions</span><div class="hevy-record-value">{{ records.best_reps }} reps</div></div></div></div>
+                    <div class="col-6 col-xl-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><span class="small text-muted">Progression récente</span><div class="hevy-record-value {{ records.progression_percent > 0 ? 'text-success' : (records.progression_percent < 0 ? 'text-danger' : '') }}">{{ records.progression_percent is null ? '—' : ((records.progression_percent > 0 ? '+' : '') ~ records.progression_percent ~ ' %') }}</div></div></div></div>
+                </div>
+                <div class="card border-0 shadow-sm mb-4 hevy-diagnostic-card hevy-diagnostic-{{ analysis.status }}">
+                    <div class="card-body p-4"><div class="row g-3 align-items-center">
+                        <div class="col-md-4"><span class="small text-muted">Diagnostic</span><div class="h5 fw-bold mb-0">{{ {progression: 'En progression', stagnation: 'Stagnation détectée', regression: 'Régression détectée', absent: 'À retravailler', stable: 'Performance stable'}[analysis.status] }}</div></div>
+                        <div class="col-4 col-md-2"><span class="small text-muted d-block">Fréquence</span><strong>{{ analysis.weekly_frequency }}× / sem.</strong></div>
+                        <div class="col-4 col-md-3"><span class="small text-muted d-block">Dernier progrès</span><strong>{{ analysis.last_progression_date ? analysis.last_progression_date|date('d/m/Y') : '—' }}</strong></div>
+                        <div class="col-4 col-md-3"><span class="small text-muted d-block">Dernière séance</span><strong>il y a {{ analysis.days_since_last }} jour{{ analysis.days_since_last > 1 ? 's' : '' }}</strong></div>
+                    </div></div>
+                </div>
+                <div class="row g-3">
+                    {% for chart in [{id: 'weightChart', title: 'Charge maximale', icon: 'bi-trophy'}, {id: 'volumeChart', title: 'Volume total', icon: 'bi-lightning-charge'}, {id: 'repsChart', title: 'Répétitions totales', icon: 'bi-repeat'}, {id: 'setsChart', title: 'Nombre de séries', icon: 'bi-bar-chart-steps'}, {id: 'durationChart', title: 'Temps de séance', icon: 'bi-stopwatch'}] %}
+                        <div class="{{ loop.last ? 'col-12' : 'col-lg-6' }}"><div class="card border-0 shadow-sm hevy-chart-card h-100"><div class="card-body p-4"><h3 class="h6 fw-bold"><i class="bi {{ chart.icon }} me-2 text-hevy"></i>{{ chart.title }}</h3><div class="hevy-chart-wrap"><canvas id="{{ chart.id }}"></canvas></div></div></div></div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const exerciseSelect = $('#exercise-select');
+        exerciseSelect.select2({ width: '100%', placeholder: exerciseSelect.data('placeholder') });
+        exerciseSelect.on('change', () => exerciseSelect.closest('form').trigger('submit'));
+        {% if progression.details %}
+            const chartData = {{ progression.details.chart|json_encode|raw }};
+            [['weightChart', chartData.max_weight, 'kg'], ['volumeChart', chartData.volume, 'kg'], ['repsChart', chartData.reps, 'reps'], ['setsChart', chartData.sets, 'séries'], ['durationChart', chartData.duration, 'min']].forEach(([id, data, unit]) => new Chart(document.getElementById(id), {
+                type: id === 'setsChart' ? 'bar' : 'line', data: {labels: chartData.labels, datasets: [{data, borderColor: '#ff5a1f', backgroundColor: 'rgba(255,90,31,.14)', borderWidth: 2, tension: .32, fill: id !== 'setsChart', borderRadius: 6}]},
+                options: {maintainAspectRatio: false, plugins: {legend: {display: false}, tooltip: {callbacks: {label: context => `${context.parsed.y} ${unit}`}}}, scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {callback: value => `${value} ${unit}`}}}}
+            }));
+        {% endif %}
+    </script>
+{% endblock %}

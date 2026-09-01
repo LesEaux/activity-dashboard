@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Calendrier d’entraînement | Activity Dashboard{% endblock %}
+
+{% block body %}
+    <div class="container py-4 training-calendar-page">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+            <div><div class="section-kicker">Planification</div><h1 class="fw-bold dashboard-title mb-1">Calendrier d’entraînement</h1><p class="text-muted mb-0">Programme prévu, détails des séances et future comparaison avec le réalisé.</p></div>
+            <div class="d-flex flex-wrap gap-2"><a href="{{ path('app_training_calendar_session_new') }}" class="btn btn-outline-secondary"><i class="bi bi-plus-lg me-2"></i>Nouvelle séance</a><button class="btn btn-hevy" data-bs-toggle="modal" data-bs-target="#importPlanModal"><i class="bi bi-file-earmark-arrow-up me-2"></i>Importer un programme</button></div>
+        </div>
+
+        <div class="mb-4">{% include '_daily_coach.html.twig' with {coach: calendar.daily_coach} only %}</div>
+
+        <div class="card border-0 shadow-sm calendar-shell">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a href="{{ path('app_training_calendar', {month: calendar.previous_month}) }}" class="btn btn-outline-secondary" aria-label="Mois précédent"><i class="bi bi-chevron-left"></i></a>
+                    <div class="text-center"><h2 class="h4 fw-bold mb-0">{{ calendar.month_label }}</h2><small class="text-muted">{{ calendar.session_count }} séance{{ calendar.session_count > 1 ? 's' : '' }} planifiée{{ calendar.session_count > 1 ? 's' : '' }}</small></div>
+                    <a href="{{ path('app_training_calendar', {month: calendar.next_month}) }}" class="btn btn-outline-secondary" aria-label="Mois suivant"><i class="bi bi-chevron-right"></i></a>
+                </div>
+                <div id="training-calendar"
+                     data-events="{{ calendar.events|json_encode|e('html_attr') }}"
+                     data-new-url="{{ path('app_training_calendar_session_new') }}"
+                     data-edit-url="{{ path('app_training_calendar_session_edit', {id: 0}) }}"
+                     data-move-url="{{ path('app_training_calendar_session_move', {id: 0}) }}"
+                     data-delete-url="{{ path('app_training_calendar_session_delete', {id: 0}) }}"
+                     data-move-token="{{ csrf_token('calendar_session_move') }}"
+                     data-delete-token="{{ csrf_token('calendar_session_delete') }}"></div>
+            </div>
+        </div>
+
+        {% set adherence = calendar.adherence %}
+        <section class="card border-0 shadow-sm mt-4 calendar-adherence-summary">
+            <div class="card-body p-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+                <div><div class="section-kicker">Semaine en cours</div><h2 class="h5 fw-bold mb-1">Adhérence au programme</h2><p class="text-muted small mb-0">{{ adherence.completed }} réalisée{{ adherence.completed > 1 ? 's' : '' }}, {{ adherence.partial }} partielle{{ adherence.partial > 1 ? 's' : '' }}, {{ adherence.missed }} manquée{{ adherence.missed > 1 ? 's' : '' }}</p></div>
+                <div class="adherence-score"><strong>{{ adherence.adherence_percent is null ? '—' : adherence.adherence_percent ~ '%' }}</strong><span>Taux d’adhérence</span></div>
+                <div class="d-flex gap-4"><div><small class="text-muted d-block">Distance</small><strong>{{ adherence.actual_distance }} / {{ adherence.planned_distance }} km</strong></div><div><small class="text-muted d-block">Charge</small><strong>{{ adherence.actual_load }} / {{ adherence.planned_load }}</strong></div></div>
+                <a href="{{ path('app_training_adherence') }}" class="btn btn-outline-secondary">Voir les 8 semaines <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </section>
+
+        <div class="calendar-legend mt-3 d-flex flex-wrap gap-3 small">
+            {% for sport, label in {trail: 'Trail', running: 'Course', strength: 'Musculation', mobility: 'Mobilité', recovery: 'Récupération', rest: 'Repos', cycling: 'Vélo', hiking: 'Randonnée'} %}<span><i class="calendar-legend-dot calendar-event-{{ sport }}"></i>{{ label }}</span>{% endfor %}
+        </div>
+        <div class="calendar-status-legend mt-2 d-flex flex-wrap gap-3 small text-muted">
+            <span><i class="calendar-status-dot status-completed"></i>Réalisée</span><span><i class="calendar-status-dot status-partial"></i>Partielle</span><span><i class="calendar-status-dot status-missed"></i>Manquée</span><span><i class="calendar-status-dot status-future"></i>À venir</span><span><i class="calendar-status-dot status-cancelled"></i>Annulée</span>
+        </div>
+    </div>
+
+    <div class="modal fade" id="importPlanModal" tabindex="-1" aria-labelledby="importPlanTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form method="post" action="{{ path('app_training_calendar_import') }}" enctype="multipart/form-data">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="importPlanTitle">Importer un programme</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body"><label for="training-plan-file" class="form-label fw-semibold">Fichier training_plan.json</label><input id="training-plan-file" class="form-control" type="file" name="training_plan" accept="application/json,.json" required><div class="form-text">JSON version 1.0, 2 Mo et 1 000 séances maximum. Les external_id existants seront mis à jour.</div><input type="hidden" name="_token" value="{{ csrf_token('training_plan_import') }}"></div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-hevy">Valider l’import</button></div>
+    </form></div></div></div>
+
+    <div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><div><div id="sessionDetailSport" class="section-kicker"></div><h2 class="modal-title fs-4" id="sessionDetailTitle"></h2></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body" id="sessionDetailBody"></div><div class="modal-footer"><form id="sessionDeleteForm" method="post"><input type="hidden" name="_token" value="{{ csrf_token('calendar_session_delete') }}"><button class="btn btn-outline-danger" onclick="return confirm('Supprimer définitivement cette séance ?')"><i class="bi bi-trash me-1"></i>Supprimer</button></form><a id="sessionEditLink" class="btn btn-hevy"><i class="bi bi-pencil me-1"></i>Modifier</a></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.21/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.21/locales-all.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const element = document.getElementById('training-calendar');
+            const events = JSON.parse(element.dataset.events);
+            const calendar = new FullCalendar.Calendar(element, {
+                locale: 'fr', initialDate: '{{ calendar.month }}-01', initialView: 'dayGridMonth', firstDay: 1,
+                headerToolbar: false, height: 'auto', events, editable: true, eventStartEditable: true, displayEventTime: true,
+                eventTimeFormat: {hour: '2-digit', minute: '2-digit', hour12: false},
+                dateClick: info => window.location.href = `${element.dataset.newUrl}?date=${info.dateStr}`,
+                eventClick: ({event}) => showSession(event),
+                eventDrop: async info => {
+                    const response = await fetch(element.dataset.moveUrl.replace('/0/', `/${info.event.id}/`), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({_token: element.dataset.moveToken, date: info.event.startStr.slice(0, 10), time: info.event.allDay ? null : info.event.startStr.slice(11, 16)})});
+                    if (!response.ok) { info.revert(); alert((await response.json()).error || 'Déplacement impossible.'); }
+                }
+            });
+            calendar.render();
+
+            const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[character]));
+            const showSession = event => {
+                const data = event.extendedProps;
+                const statusLabels = {completed: 'Réalisée', partial: 'Partiellement réalisée', missed: 'Manquée', future: 'À venir', cancelled: 'Annulée'};
+                document.getElementById('sessionDetailTitle').textContent = event.title;
+                document.getElementById('sessionDetailSport').textContent = `${data.sport} · ${data.sessionType.replaceAll('_', ' ')}`;
+                const metrics = [data.duration ? `${data.duration} min` : null, data.distance ? `${data.distance} km` : null, data.elevation ? `${data.elevation} m D+` : null, data.rpe ? `RPE ${data.rpe}/10` : null, data.heartRateZone ? `Zone FC ${data.heartRateZone}` : null].filter(Boolean);
+                const exercises = (data.exercises || []).map(exercise => `<tr><td><strong>${escapeHtml(exercise.name)}</strong><br><small class="text-muted">${escapeHtml(exercise.notes || '')}</small></td><td>${escapeHtml(exercise.sets ?? '—')}</td><td>${escapeHtml(exercise.reps ?? '—')}</td><td>${escapeHtml(exercise.weight_kg ?? '—')}</td><td>${escapeHtml(exercise.rpe ?? '—')}</td><td>${escapeHtml(exercise.rest_seconds ?? '—')} s</td></tr>`).join('');
+                const actual = data.actual;
+                const actualMetrics = actual ? [actual.duration ? `${actual.duration} min` : null, actual.distance ? `${actual.distance} km` : null, actual.elevation ? `${actual.elevation} m D+` : null, actual.exercise_count ? `${actual.exercise_count} exercices` : null].filter(Boolean) : [];
+                const comparison = actual ? `<div class="calendar-comparison mt-4"><div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Séance rapprochée</h3><span class="badge text-bg-light border">Correspondance ${escapeHtml(data.matchScore)} %</span></div><strong>${escapeHtml(actual.source)} · ${escapeHtml(actual.title)}</strong><div class="small text-muted mb-2">${escapeHtml(actual.date)}</div><div class="d-flex flex-wrap gap-2">${actualMetrics.map(metric => `<span class="badge text-bg-light border">${escapeHtml(metric)}</span>`).join('')}</div></div>` : '';
+                document.getElementById('sessionDetailBody').innerHTML = `<div class="mb-3"><span class="calendar-status-badge calendar-status-badge-${escapeHtml(data.matchStatus)}">${escapeHtml(statusLabels[data.matchStatus] || data.matchStatus)}</span></div><div class="d-flex flex-wrap gap-2 mb-3">${metrics.map(metric => `<span class="badge text-bg-light border">${escapeHtml(metric)}</span>`).join('')}</div>${data.description ? `<p>${escapeHtml(data.description)}</p>` : ''}${exercises ? `<h3 class="h6 fw-bold mt-4">Exercices prévus</h3><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Exercice</th><th>Séries</th><th>Reps</th><th>Poids</th><th>RPE</th><th>Repos</th></tr></thead><tbody>${exercises}</tbody></table></div>` : ''}${comparison}${data.coachNotes ? `<div class="calendar-coach-note"><i class="bi bi-lightbulb me-2"></i>${escapeHtml(data.coachNotes)}</div>` : ''}`;
+                document.getElementById('sessionEditLink').href = element.dataset.editUrl.replace('/0/', `/${event.id}/`);
+                document.getElementById('sessionDeleteForm').action = element.dataset.deleteUrl.replace('/0/', `/${event.id}/`);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('sessionDetailModal')).show();
+            };
+        });
+    </script>
+{% endblock %}

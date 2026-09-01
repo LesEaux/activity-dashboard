@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Charge d’entraînement | Activity Dashboard{% endblock %}
+
+{% block body %}
+    {% set load = analysis.load %}
+    <div class="container py-4 training-load-dashboard">
+        <div class="mb-4">
+            <div class="section-kicker">Hevy × Strava</div>
+            <h1 class="fw-bold dashboard-title mb-1">Charge d’entraînement</h1>
+            <p class="text-muted mb-0">Équilibre entre charge récente, base chronique et récupération.</p>
+        </div>
+
+        <div class="mb-4">{% include '_daily_coach.html.twig' with {coach: daily_coach} only %}</div>
+
+        <section class="row g-3 mb-4" aria-label="Indicateurs de charge">
+            <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="text-muted small">Charge aiguë · 7 jours</div><div class="training-load-value">{{ load.acute_7_days }}</div><div class="small text-muted">Course {{ load.running_7_days }} · Musculation {{ load.strength_7_days }}</div></div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="text-muted small">Charge chronique · moyenne 28 jours</div><div class="training-load-value">{{ load.chronic_28_days_weekly }}</div><div class="small text-muted">Base hebdomadaire de référence</div></div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm h-100 training-ratio-card border-start border-5 border-{{ load.zone.color }}"><div class="card-body p-4"><div class="text-muted small">Ratio aiguë / chronique</div><div class="training-load-value">{{ load.ratio ?? '—' }}</div><span class="badge text-bg-{{ load.zone.color }}">{{ load.zone.label }}</span></div></div></div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4 training-ratio-scale">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Zone de charge</h2><small class="text-muted">Valeur actuelle : {{ load.ratio ?? '—' }}</small></div>
+                <div class="ratio-track"><span class="ratio-low"></span><span class="ratio-balanced"></span><span class="ratio-elevated"></span><span class="ratio-high"></span>{% if load.ratio is not null %}<i class="ratio-marker" style="left: {{ ((load.ratio / 2 * 100) > 100 ? 100 : (load.ratio / 2 * 100)) }}%"></i>{% endif %}</div>
+                <div class="d-flex justify-content-between small text-muted mt-2"><span>0</span><span>0,8</span><span>1,3</span><span>1,5</span><span>2+</span></div>
+            </div>
+        </section>
+
+        <div class="row g-4 mb-4">
+            <section class="col-lg-6" aria-labelledby="recommendations-title">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+                    <div class="section-kicker">Aujourd’hui</div><h2 id="recommendations-title" class="h4 fw-bold mb-3">Recommandations</h2>
+                    <div class="d-grid gap-3">{% for recommendation in analysis.recommendations %}<div class="training-recommendation training-recommendation-{{ recommendation.type }}"><i class="bi bi-lightbulb"></i><span>{{ recommendation.text }}</span></div>{% else %}<p class="text-muted">Pas encore assez de données.</p>{% endfor %}</div>
+                </div></div>
+            </section>
+            <section class="col-lg-6" aria-labelledby="conflicts-title">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body p-4">
+                    <div class="section-kicker">Récupération croisée</div><h2 id="conflicts-title" class="h4 fw-bold mb-3">Conflits détectés</h2>
+                    <div class="d-grid gap-3">{% for conflict in analysis.conflicts %}<div class="training-conflict training-conflict-{{ conflict.severity }}"><i class="bi bi-exclamation-triangle"></i><div><strong class="d-block">{{ conflict.title }}</strong><span class="small text-muted">{{ conflict.message }}</span></div></div>{% else %}<div class="training-conflict training-conflict-success"><i class="bi bi-check-circle"></i><div><strong class="d-block">Répartition cohérente</strong><span class="small text-muted">Aucun rapprochement à risque détecté sur les 28 derniers jours.</span></div></div>{% endfor %}</div>
+                </div></div>
+            </section>
+        </div>
+
+        <section class="card border-0 shadow-sm mb-4"><div class="card-body p-0">
+            <div class="p-4 border-bottom"><div class="section-kicker">28 derniers jours</div><h2 class="h4 fw-bold mb-0">Séances récentes</h2></div>
+            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th class="ps-4">Date</th><th>Source</th><th>Séance</th><th>Indicateurs</th><th class="pe-4 text-end">Charge</th></tr></thead><tbody>
+            {% for session in analysis.recent_sessions %}<tr><td class="ps-4">{{ session.date }}</td><td><span class="badge {{ session.type == 'running' ? 'text-bg-warning' : 'text-bg-primary' }}">{{ session.type == 'running' ? 'Strava' : 'Hevy' }}</span></td><td class="fw-semibold">{{ session.name }}</td><td class="small text-muted">{% if session.type == 'running' %}{{ session.distance_km }} km · {{ session.elevation_m }} m D+{% else %}{{ session.working_sets }} séries · {{ session.volume_kg|number_format(0, ',', ' ') }} kg{% endif %}</td><td class="pe-4 text-end fw-bold">{{ session.load }}</td></tr>{% else %}<tr><td colspan="5" class="p-4 text-muted">Aucune séance sur cette période.</td></tr>{% endfor %}
+            </tbody></table></div>
+        </div></section>
+
+        <details class="small text-muted"><summary class="fw-semibold">Comment la charge est-elle calculée ?</summary><div class="mt-2"><div>Course : {{ analysis.methodology.running }}</div><div>Musculation : {{ analysis.methodology.strength }}</div><p class="mb-0 mt-1">Ces coefficients sont des repères personnalisables, pas une mesure médicale.</p></div></details>
+    </div>
+{% endblock %}

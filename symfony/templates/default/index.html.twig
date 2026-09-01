@@ -1,10 +1,36 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}{{ title }} - Accueil{% endblock %}
-
+{% block title %}Activity Dashboard | Ton coach trail et musculation{% endblock %}
 {% block body %}
-    <div class="container mt-5">
-        <h1 class="mb-4">{{ title }} - Accueil</h1>
-        <p>Cette page est la page principale...</p>
-    </div>
+<div class="container py-4 home-page">
+    <section class="home-hero mb-4"><div class="row align-items-center g-5"><div class="col-lg-7">
+        <div class="home-eyebrow mb-3"><span></span>Trail · Musculation · Récupération</div>
+        <h1 class="home-title mb-3">Toutes tes données.<br><em>Une seule direction.</em></h1>
+        <p class="home-lead mb-4">Activity Dashboard transforme tes séances Strava et Hevy en décisions utiles pour progresser vers ton objectif Ultra sans négliger ta récupération.</p>
+        <div class="d-flex flex-wrap gap-2">{% if app.user %}<a href="{{ path('app_dashboard') }}" class="btn btn-hevy btn-lg"><i class="bi bi-speedometer2 me-2"></i>Ouvrir mon dashboard</a><a href="{{ path('app_training_calendar') }}" class="btn btn-outline-light btn-lg"><i class="bi bi-calendar3 me-2"></i>Voir mon programme</a>{% else %}<a href="{{ path('app_login') }}" class="btn btn-hevy btn-lg"><i class="bi bi-box-arrow-in-right me-2"></i>Se connecter</a><a href="#discover" class="btn btn-outline-light btn-lg">Découvrir l’application</a>{% endif %}</div>
+    </div><div class="col-lg-5"><div class="home-coach-preview">
+        <div class="d-flex justify-content-between align-items-center mb-4"><div><small>COACH DU JOUR</small><h2 class="h5 mb-0">Une réponse claire chaque matin</h2></div><div class="home-preview-icon"><i class="bi bi-compass"></i></div></div>
+        {% for question in ['Ma charge est-elle adaptée ?', 'Est-ce que je progresse ?', 'Que devrais-je faire aujourd’hui ?'] %}<div class="home-preview-question"><i class="bi bi-check-circle-fill"></i><span>{{ question }}</span></div>{% endfor %}
+        <div class="home-preview-pulse mt-4"><span></span><div><small>SOURCES CONNECTÉES</small><strong>Strava + Hevy</strong></div></div>
+    </div></div></div></section>
+
+    <section id="discover" class="py-4" aria-labelledby="home-workflow-title">
+        <div class="text-center mx-auto mb-4 home-section-heading"><div class="section-kicker">Un système complet</div><h2 id="home-workflow-title" class="fw-bold">De la séance à la recommandation</h2><p class="text-muted">Le calendrier prévu, les activités réalisées et la charge sont analysés ensemble.</p></div>
+        <div class="row g-3 home-workflow">{% for item in [
+            {number:'01', icon:'bi-calendar3', title:'Planifier', text:'Importe ton programme et organise tes séances dans un calendrier modifiable.', color:'orange'},
+            {number:'02', icon:'bi-cloud-arrow-down', title:'Mesurer', text:'Synchronise automatiquement tes entraînements Strava et Hevy.', color:'blue'},
+            {number:'03', icon:'bi-graph-up-arrow', title:'Analyser', text:'Compare le prévu au réalisé, ta progression et ta charge récente.', color:'purple'},
+            {number:'04', icon:'bi-compass', title:'Décider', text:'Reçois une recommandation concrète adaptée à ta récupération.', color:'green'}
+        ] %}<div class="col-sm-6 col-xl-3"><article class="card border-0 shadow-sm h-100 home-workflow-card"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-start"><div class="home-workflow-icon home-workflow-icon-{{ item.color }}"><i class="bi {{ item.icon }}"></i></div><span class="home-workflow-number">{{ item.number }}</span></div><h3 class="h5 fw-bold mt-4">{{ item.title }}</h3><p class="text-muted small mb-0">{{ item.text }}</p></div></article></div>{% endfor %}</div>
+    </section>
+
+    <section class="row g-4 py-4"><div class="col-lg-7"><div class="card border-0 shadow-sm h-100 home-feature-panel"><div class="card-body p-4 p-lg-5"><div class="section-kicker">Tes outils</div><h2 class="h3 fw-bold mb-4">Un tableau de bord, plusieurs angles</h2><div class="row g-3">{% for module in [
+        {route:'app_dashboard', icon:'bi-flag', title:'Préparation Ultra', text:'Kilomètres, D+, objectif et coach quotidien.'},
+        {route:'app_hevy_dashboard', icon:'bi-lightning-charge', title:'Dashboard Hevy', text:'Volume, séances et régularité musculaire.'},
+        {route:'app_hevy_analytics', icon:'bi-bar-chart', title:'Progression', text:'Records, stagnation et évolution par exercice.'},
+        {route:'app_training_load', icon:'bi-heart-pulse', title:'Charge globale', text:'Ratio aiguë/chronique et récupération croisée.'},
+        {route:'app_training_calendar', icon:'bi-calendar-check', title:'Calendrier', text:'Programme planifié et rapprochement du réalisé.'},
+        {route:'app_training_adherence', icon:'bi-bullseye', title:'Adhérence', text:'Prévu contre réalisé sur huit semaines.'}
+    ] %}<div class="col-md-6"><a href="{{ app.user ? path(module.route) : path('app_login') }}" class="home-module-link"><i class="bi {{ module.icon }}"></i><span><strong>{{ module.title }}</strong><small>{{ module.text }}</small></span><i class="bi bi-arrow-up-right"></i></a></div>{% endfor %}</div></div></div></div>
+    <div class="col-lg-5"><div class="home-goal-card h-100"><div class="home-goal-orbit"><i class="bi bi-mountain"></i></div><div class="section-kicker">Vision finale</div><h2 class="h3 fw-bold">Plus qu’un tableau de bord.</h2><p>Un coach numérique capable de comprendre l’effet combiné du trail, de la musculation et de la récupération.</p><blockquote>« Où en est ma préparation, et quelle est la meilleure décision aujourd’hui ? »</blockquote>{% if app.user %}<a href="{{ path('app_dashboard') }}" class="btn btn-light mt-3">Voir ma situation <i class="bi bi-arrow-right ms-1"></i></a>{% endif %}</div></div></section>
+</div>
 {% endblock %}

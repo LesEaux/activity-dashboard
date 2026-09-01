@@ -1,0 +1,19 @@
+{% set mobile_compact = mobile_compact|default(false) %}
+{% if app.user %}
+    <a href="{{ path('app_today') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-sun me-2"></i><span>Aujourd’hui</span></a>
+    {% if mobile_compact %}
+        <a href="{{ path('app_training_calendar') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-calendar3 me-2"></i><span>Calendrier</span></a>
+        <a href="{{ path('dashboard') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span></a>
+        <div class="px-3 pt-3 pb-1 text-uppercase text-secondary small">Plus</div>
+    {% endif %}
+{% endif %}
+<a href="{{ path('home') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-house-door me-2"></i><span>Accueil</span></a>
+{% if not mobile_compact %}<a href="{{ path('user_index') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-person-lines-fill me-2"></i><span>Utilisateurs</span></a>{% endif %}
+{% if app.user %}
+    {% if not mobile_compact %}<a href="{{ path('dashboard') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span></a>{% endif %}
+    <a href="{{ path('analytics') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-pie-chart me-2"></i><span>Analytics trail</span></a>
+    <a href="{{ path('hevy') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-universal-access-circle me-2"></i><span>Hevy</span></a>
+    <a href="{{ path('app_hevy_analytics') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-graph-up-arrow me-2"></i><span>Analyses Hevy</span></a>
+    <a href="{{ path('app_training_load') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-heart-pulse me-2"></i><span>Charge globale</span></a>
+    {% if not mobile_compact %}<a href="{{ path('app_training_calendar') }}" class="nav-link d-flex align-items-center rounded mb-1 px-3 py-2 text-white"><i class="bi bi-calendar3 me-2"></i><span>Calendrier</span></a>{% endif %}
+{% endif %}

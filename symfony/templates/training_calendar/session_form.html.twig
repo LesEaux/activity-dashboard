@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ is_new ? 'Nouvelle séance' : 'Modifier la séance' }} | Activity Dashboard{% endblock %}
+{% block body %}
+<div class="container py-4 calendar-session-form">
+    <a href="{{ path('app_training_calendar', {month: session.scheduledDate|date('Y-m')}) }}" class="small text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Retour au calendrier</a>
+    <div class="d-flex justify-content-between align-items-end mt-3 mb-4"><div><div class="section-kicker">Planification</div><h1 class="h2 fw-bold mb-0">{{ is_new ? 'Créer une séance' : 'Modifier la séance' }}</h1></div>{% if not is_new %}<span class="badge text-bg-light border">{{ session.externalId }}</span>{% endif %}</div>
+    <form method="post" class="card border-0 shadow-sm"><div class="card-body p-4"><div class="row g-3">
+        <div class="col-md-8"><label class="form-label">Titre</label><input class="form-control" name="title" value="{{ session.title }}" required></div>
+        <div class="col-md-4"><label class="form-label">Type de sport</label><select class="form-select" name="sport">{% for value,label in {trail:'Trail',running:'Course',strength:'Musculation',mobility:'Mobilité',recovery:'Récupération',rest:'Repos',cycling:'Vélo',hiking:'Randonnée'} %}<option value="{{ value }}" {{ session.sport == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-4"><label class="form-label">Date</label><input type="date" class="form-control" name="date" value="{{ session.scheduledDate|date('Y-m-d') }}" required></div>
+        <div class="col-md-4"><label class="form-label">Heure</label><input type="time" class="form-control" name="start_time" value="{{ session.startTime ? session.startTime|date('H:i') : '' }}"></div>
+        <div class="col-md-4"><label class="form-label">Type de séance</label><input class="form-control" name="session_type" value="{{ session.sessionType }}" required></div>
+        <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="3">{{ session.description }}</textarea></div>
+        <div class="col-6 col-lg"><label class="form-label">Durée (min)</label><input type="number" min="0" class="form-control" name="planned_duration_minutes" value="{{ session.plannedDurationMinutes }}"></div>
+        <div class="col-6 col-lg"><label class="form-label">Distance (km)</label><input type="number" min="0" step="0.1" class="form-control" name="planned_distance_km" value="{{ session.plannedDistanceKm }}"></div>
+        <div class="col-6 col-lg"><label class="form-label">D+ (m)</label><input type="number" min="0" class="form-control" name="planned_elevation_m" value="{{ session.plannedElevationM }}"></div>
+        <div class="col-6 col-lg"><label class="form-label">RPE</label><input type="number" min="1" max="10" class="form-control" name="rpe" value="{{ session.rpe }}"></div>
+        <div class="col-6 col-lg"><label class="form-label">Zone FC</label><input type="number" min="1" max="5" class="form-control" name="heart_rate_zone" value="{{ session.heartRateZone }}"></div>
+        <div class="col-12"><label class="form-label">Notes du coach</label><textarea class="form-control" name="coach_notes" rows="2">{{ session.coachNotes }}</textarea></div>
+    </div>
+    {% if not is_new %}<hr class="my-4"><h2 class="h5 fw-bold">Validation prévu / réalisé</h2><div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Correspondance réelle</label><select class="form-select" name="manual_match"><option value="">Association automatique</option>{% for candidate in candidates %}<option value="{{ candidate.value }}" {{ (session.matchedSource ~ '|' ~ session.matchedExternalId) == candidate.value ? 'selected' }}>{{ candidate.label }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><label class="form-label">Statut manuel</label><select class="form-select" name="manual_status"><option value="">Automatique</option>{% for value,label in {completed:'Réalisée',partial:'Partielle',missed:'Manquée',future:'À venir'} %}<option value="{{ value }}" {{ session.manualStatus == value ? 'selected' }}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-3 d-flex flex-column justify-content-end gap-2"><label class="form-check"><input type="checkbox" class="form-check-input" name="match_locked" {{ session.matchLocked ? 'checked' }}><span class="form-check-label">Verrouiller l’association</span></label><label class="form-check"><input type="checkbox" class="form-check-input" name="cancelled" {{ session.cancelled ? 'checked' }}><span class="form-check-label">Séance annulée</span></label></div>
+    </div>{% endif %}
+    <input type="hidden" name="_token" value="{{ csrf_token('calendar_session_edit') }}"></div><div class="card-footer bg-transparent border-top p-4 d-flex justify-content-end gap-2"><a href="{{ path('app_training_calendar') }}" class="btn btn-outline-secondary">Annuler</a><button class="btn btn-hevy">{{ is_new ? 'Créer la séance' : 'Enregistrer' }}</button></div></form>
+</div>
+{% endblock %}

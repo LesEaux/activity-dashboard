@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Aujourd’hui · Activity Dashboard{% endblock %}
+{% block body %}
+<div class="today-page pb-5">
+    <header class="today-heading mb-4">
+        <div><div class="section-kicker">{{ today.date|date('d/m/Y') }}</div><h1 class="display-6 fw-bold mb-1">Aujourd’hui</h1><p class="text-muted mb-0">L’essentiel pour décider et t’entraîner.</p></div>
+        <a href="{{ path('app_training_calendar') }}" class="btn btn-outline-secondary"><i class="bi bi-calendar3 me-2"></i><span>Calendrier</span></a>
+    </header>
+    {% include '_daily_coach.html.twig' with {coach: today.coach} %}
+    <section class="today-snapshot my-4" aria-label="État de la semaine">
+        <div class="today-snapshot-item"><span>Charge</span><strong>{{ today.load.zone.label }}</strong><small>ratio {{ today.load.ratio ?? '—' }}</small></div>
+        <div class="today-snapshot-item"><span>7 jours</span><strong>{{ today.load.acute_7_days }}</strong><small>points de charge</small></div>
+        <div class="today-snapshot-item"><span>Régularité</span><strong>{{ today.adherence.adherence_percent is not null ? today.adherence.adherence_percent ~ '%' : '—' }}</strong><small>cette semaine</small></div>
+    </section>
+    <section aria-labelledby="today-sessions-title">
+        <div class="d-flex justify-content-between align-items-end mb-3"><div><div class="section-kicker">Programme</div><h2 id="today-sessions-title" class="h3 fw-bold mb-0">Séance du jour</h2></div><span class="badge text-bg-light border">{{ today.coach.today_sessions|length }}</span></div>
+        {% for session in today.coach.today_sessions %}
+            <article class="card border-0 shadow-sm today-session-card mb-3"><div class="card-body p-4">
+                <div class="d-flex gap-3 align-items-start"><div class="today-sport-icon today-sport-{{ session.sport }}"><i class="bi {{ session.sport == 'strength' ? 'bi-universal-access' : 'bi-person-walking' }}"></i></div><div class="min-w-0 flex-grow-1"><div class="d-flex flex-wrap gap-2 align-items-center mb-1"><h3 class="h4 fw-bold mb-0">{{ session.title }}</h3>{% if session.time %}<span class="badge text-bg-dark">{{ session.time }}</span>{% endif %}</div><div class="today-session-metrics">{% if session.duration_minutes %}<span><i class="bi bi-clock"></i>{{ session.duration_minutes }} min</span>{% endif %}{% if session.distance_km %}<span><i class="bi bi-signpost"></i>{{ session.distance_km }} km</span>{% endif %}{% if session.elevation_m %}<span><i class="bi bi-graph-up"></i>{{ session.elevation_m }} m D+</span>{% endif %}{% if session.rpe %}<span><i class="bi bi-lightning"></i>RPE {{ session.rpe }}</span>{% endif %}</div></div></div>
+                {% if session.description %}<p class="mt-3 mb-0">{{ session.description }}</p>{% endif %}
+                {% if session.coach_notes %}<div class="today-coach-note"><i class="bi bi-chat-square-quote"></i><span>{{ session.coach_notes }}</span></div>{% endif %}
+                {% if session.exercises %}<div class="today-exercises mt-3">{% for exercise in session.exercises %}<span>{{ exercise.name ?? exercise.title ?? 'Exercice' }}{% if exercise.sets is defined %} · {{ exercise.sets }} séries{% endif %}</span>{% endfor %}</div>{% endif %}
+                <div class="today-actions mt-4">
+                    <form method="post" action="{{ path('app_today_session_complete', {id: session.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('today_session_' ~ session.id) }}"><button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Terminée</button></form>
+                    <form method="post" action="{{ path('app_today_session_postpone', {id: session.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('today_session_' ~ session.id) }}"><button class="btn btn-outline-secondary"><i class="bi bi-arrow-right me-1"></i>Demain</button></form>
+                    <form method="post" action="{{ path('app_today_session_cancel', {id: session.id}) }}" onsubmit="return confirm('Annuler cette séance ?')"><input type="hidden" name="_token" value="{{ csrf_token('today_session_' ~ session.id) }}"><button class="btn btn-link text-danger">Annuler</button></form>
+                </div>
+            </div></article>
+        {% else %}
+            <div class="card border-0 shadow-sm"><div class="card-body p-4 text-center"><div class="today-empty-icon mx-auto mb-3"><i class="bi bi-cup-hot"></i></div><h3 class="h5 fw-bold">Aucune séance planifiée</h3><p class="text-muted">Profite de ta journée flexible ou ajoute une séance.</p><a href="{{ path('app_training_calendar_session_new', {date: today.date|date('Y-m-d')}) }}" class="btn btn-hevy">Planifier une séance</a></div></div>
+        {% endfor %}
+    </section>
+    <section class="card border-0 shadow-sm mt-4" aria-labelledby="tomorrow-title"><div class="card-body p-4"><div class="section-kicker">Prochainement</div><h2 id="tomorrow-title" class="h4 fw-bold">Demain</h2>{% for session in today.coach.tomorrow_sessions %}<div class="today-tomorrow-row"><div><strong>{{ session.title }}</strong><small>{{ session.sport|capitalize }}{% if session.duration_minutes %} · {{ session.duration_minutes }} min{% endif %}</small></div>{% if session.time %}<span>{{ session.time }}</span>{% endif %}</div>{% else %}<p class="text-muted mb-0">Rien de prévu pour le moment.</p>{% endfor %}</div></section>
+</div>
+{% endblock %}

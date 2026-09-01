@@ -1,0 +1,141 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Musculation | Activity Dashboard{% endblock %}
+
+{% block body %}
+    <div class="container py-4 hevy-dashboard">
+        <div class="hevy-hero mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+                <div>
+                    <div class="hevy-eyebrow mb-2">
+                        <span class="hevy-eyebrow-dot"></span>
+                        Entraînement de force
+                    </div>
+                    <h1 class="fw-bold dashboard-title mb-2">Dashboard Hevy</h1>
+                    <p class="text-muted mb-0">Suis ta régularité, ton volume et tes dernières séances.</p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('app_hevy_analytics') }}" class="btn btn-light d-inline-flex align-items-center gap-2 fw-bold">
+                        <i class="bi bi-graph-up-arrow"></i> Voir les analyses
+                    </a>
+                    <form method="post" action="{{ path('app_hevy_refresh') }}" class="hevy-refresh-form">
+                        <button type="submit" class="btn btn-hevy d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-repeat refresh-icon"></i><span>Synchroniser Hevy</span>
+                            <span class="spinner-border spinner-border-sm d-none refresh-spinner" aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <section class="mb-5" aria-labelledby="hevy-summary-title">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <div>
+                    <div class="section-kicker">7 derniers jours</div>
+                    <h2 id="hevy-summary-title" class="h4 fw-bold mb-0">Résumé général</h2>
+                </div>
+                <small class="text-muted d-none d-md-block">Mis à jour le {{ dashboard.generated_at|date('d/m/Y à H:i') }}</small>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-sm-6 col-xl-3">
+                    <article class="card hevy-stat-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="hevy-stat-icon hevy-stat-icon-orange"><i class="bi bi-calendar2-check"></i></div>
+                            <div class="text-muted small mt-4">Séances</div>
+                            <div class="hevy-stat-value">{{ dashboard.stats.workouts_7_days }}</div>
+                            <div class="small text-muted">sur les 7 derniers jours</div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="card hevy-stat-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="hevy-stat-icon hevy-stat-icon-purple"><i class="bi bi-lightning-charge"></i></div>
+                            <div class="text-muted small mt-4">Volume total</div>
+                            <div class="hevy-stat-value">{{ dashboard.stats.volume_7_days_kg|number_format(0, ',', ' ') }} <small>kg</small></div>
+                            <div class="small text-muted">hors séries d’échauffement</div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="card hevy-stat-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="hevy-stat-icon hevy-stat-icon-blue"><i class="bi bi-stopwatch"></i></div>
+                            <div class="text-muted small mt-4">Temps d’entraînement</div>
+                            <div class="hevy-stat-value">{{ dashboard.stats.duration_7_days_formatted }}</div>
+                            <div class="small text-muted">{{ dashboard.stats.duration_7_days_minutes }} minutes cumulées</div>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="card hevy-stat-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="hevy-stat-icon hevy-stat-icon-green"><i class="bi bi-bar-chart-steps"></i></div>
+                            <div class="text-muted small mt-4">Séries réalisées</div>
+                            <div class="hevy-stat-value">{{ dashboard.stats.sets_7_days }}</div>
+                            <div class="small text-muted">sur {{ dashboard.stats.exercises_7_days }} exercices</div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4 align-items-start">
+            <section class="col-12" aria-labelledby="recent-workouts-title">
+                <div class="card border-0 shadow-sm hevy-panel">
+                    <div class="card-body p-0">
+                        <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
+                            <div>
+                                <div class="section-kicker">Historique</div>
+                                <h2 id="recent-workouts-title" class="h4 fw-bold mb-0">Dernières séances</h2>
+                            </div>
+                            <span class="badge rounded-pill hevy-count-badge">{{ dashboard.recent_workouts|length }} séances</span>
+                        </div>
+
+                        {% if dashboard.recent_workouts is not empty %}
+                            <div class="hevy-workout-list">
+                                {% for workout in dashboard.recent_workouts %}
+                                    <article class="hevy-workout-row p-4">
+                                        <div class="hevy-date-block" aria-label="Séance du {{ workout.date }}">
+                                            <span class="hevy-date-day">{{ workout.date|slice(0, 2) }}</span>
+                                            <span class="hevy-date-month">{{ workout.date|slice(3, 2) }}/{{ workout.date|slice(8, 2) }}</span>
+                                        </div>
+                                        <div class="hevy-workout-main">
+                                            <h3 class="h6 fw-bold mb-1">{{ workout.title }}</h3>
+                                            <div class="small text-muted d-flex flex-wrap gap-x-3 gap-y-1">
+                                                <span><i class="bi bi-clock me-1"></i>{{ workout.start_time }}{% if workout.end_time %}–{{ workout.end_time }}{% endif %}</span>
+                                                <span><i class="bi bi-stopwatch me-1"></i>{{ workout.duration_formatted }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="hevy-workout-metrics">
+                                            <div><strong>{{ workout.volume_kg|number_format(0, ',', ' ') }}</strong><span>kg</span></div>
+                                            <div><strong>{{ workout.exercise_count }}</strong><span>exercices</span></div>
+                                            <div><strong>{{ workout.set_count }}</strong><span>séries</span></div>
+                                        </div>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="hevy-empty-state text-center p-5">
+                                <div class="hevy-empty-icon mx-auto mb-3"><i class="bi bi-journal-x"></i></div>
+                                <h3 class="h5 fw-bold">Aucune séance importée</h3>
+                                <p class="text-muted mb-3">Synchronise Hevy pour afficher tes entraînements récents.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    <script>
+        document.querySelector('.hevy-refresh-form')?.addEventListener('submit', (event) => {
+            const button = event.currentTarget.querySelector('button');
+            button.disabled = true;
+            button.querySelector('.refresh-icon').classList.add('d-none');
+            button.querySelector('.refresh-spinner').classList.remove('d-none');
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,12 @@
+<section class="card border-0 shadow-sm daily-coach-card daily-coach-{{ coach.type }}" aria-labelledby="daily-coach-title">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-lg-row gap-4 justify-content-between">
+            <div class="daily-coach-main">
+                <div class="d-flex align-items-center gap-3 mb-3"><div class="daily-coach-icon"><i class="bi bi-compass"></i></div><div><div class="section-kicker">Que faire aujourd’hui ?</div><h2 id="daily-coach-title" class="h4 fw-bold mb-0">{{ coach.title }}</h2></div></div>
+                <p class="daily-coach-recommendation mb-3">{{ coach.recommendation }}</p>
+                {% if coach.reasons %}<ul class="small text-muted mb-0 ps-3">{% for reason in coach.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            {% if coach.alternatives %}<div class="daily-coach-alternatives"><small class="text-muted fw-bold text-uppercase">Options conseillées</small><div class="d-flex flex-wrap gap-2 mt-2">{% for alternative in coach.alternatives %}<span class="badge text-bg-light border">{{ alternative }}</span>{% endfor %}</div>{% if coach.requires_confirmation %}<small class="text-muted d-block mt-3"><i class="bi bi-shield-check me-1"></i>Aucun changement ne sera appliqué sans confirmation.</small>{% endif %}</div>{% endif %}
+        </div>
+    </div>
+</section>
